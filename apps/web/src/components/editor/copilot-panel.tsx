@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from "react";
 import { useCopilotStore } from "@/stores/copilot-store";
 import { Button } from "../ui/button";
 import { X, Send, Sparkles, Loader2 } from "lucide-react";
@@ -23,6 +23,17 @@ export function CopilotPanel() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+
+  const handleClose = () => {
+    closeCopilot();
+  };
+
+  const handleCloseKeyDown = ({ key, preventDefault }: KeyboardEvent<HTMLButtonElement>) => {
+    if (key === "Enter" || key === " ") {
+      preventDefault();
+      handleClose();
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -109,17 +120,19 @@ export function CopilotPanel() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" />
+          <Sparkles className="w-5 h-5 text-primary" title="Copiloto IA" />
           <h3 className="font-semibold text-sm">Copiloto IA</h3>
         </div>
         <Button
           variant="secondary"
           size="icon"
-          onClick={closeCopilot}
+          onClick={handleClose}
+          onKeyDown={handleCloseKeyDown}
           className="h-8 w-8"
           type="button"
+          title="Cerrar copiloto"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" title="Cerrar copiloto" />
         </Button>
       </div>
 
@@ -127,7 +140,7 @@ export function CopilotPanel() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-            <Sparkles className="w-12 h-12 mb-4 opacity-50" />
+            <Sparkles className="w-12 h-12 mb-4 opacity-50" title="Copiloto IA" />
             <p className="text-sm mb-2">¡Hola! Soy tu copiloto de IA</p>
             <p className="text-xs">
               Puedo ayudarte a editar videos con comandos como:
@@ -174,7 +187,7 @@ export function CopilotPanel() {
         {isProcessing && (
           <div className="flex gap-3 justify-start">
             <div className="rounded-lg px-4 py-2 bg-muted">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" title="Procesando" />
             </div>
           </div>
         )}
@@ -189,7 +202,7 @@ export function CopilotPanel() {
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
+            onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 formRef.current?.requestSubmit();
@@ -204,8 +217,9 @@ export function CopilotPanel() {
             size="icon"
             disabled={!input.trim() || isProcessing}
             className="h-[60px] w-[60px] shrink-0"
+            title="Enviar comando"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" title="Enviar comando" />
           </Button>
         </div>
       </form>
