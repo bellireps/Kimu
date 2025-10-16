@@ -17,6 +17,8 @@ import { useProjectStore } from "@/stores/project-store";
 import { EditorProvider } from "@/components/providers/editor-provider";
 import { usePlaybackControls } from "@/hooks/use-playback-controls";
 import { Onboarding } from "@/components/editor/onboarding";
+import { CopilotPanel } from "@/components/editor/copilot-panel";
+import { CopilotButton } from "@/components/editor/copilot-button";
 
 export default function Editor() {
   const {
@@ -453,6 +455,8 @@ export default function Editor() {
           )}
         </div>
         <Onboarding />
+        <CopilotButton />
+        <CopilotPanel />
       </div>
     </EditorProvider>
   );
